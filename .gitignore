@@ -1,0 +1,9 @@
+.tools/
+.signing/
+.gradle/
+local.properties
+**/build/
+*.log
+output/
+.idea/
+*.iml
