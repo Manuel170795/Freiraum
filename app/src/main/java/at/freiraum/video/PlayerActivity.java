@@ -2,6 +2,7 @@ package at.freiraum.video;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ComponentName;
 import android.content.res.Configuration;
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;
@@ -14,16 +15,13 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import androidx.media3.common.AudioAttributes;
-import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
-import androidx.media3.datasource.okhttp.OkHttpDataSource;
-import androidx.media3.exoplayer.ExoPlayer;
-import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
-import androidx.media3.exoplayer.source.MediaSource;
-import androidx.media3.exoplayer.source.MergingMediaSource;
+import androidx.media3.session.MediaController;
+import androidx.media3.session.SessionToken;
+import androidx.media3.session.SessionResult;
+import com.google.common.util.concurrent.ListenableFuture;
 import androidx.media3.ui.PlayerView;
 import org.schabi.newpipe.extractor.ServiceList;
 import org.schabi.newpipe.extractor.stream.StreamInfo;
@@ -38,15 +36,18 @@ public final class PlayerActivity extends Activity {
     private LinearLayout root,header,details,body;
     private FrameLayout stage;
     private PlayerView playerView;
-    private ExoPlayer player;
+    private MediaController player;
+    private ListenableFuture<MediaController> controllerFuture;
+    private Player.Listener playerListener;
     private TextView title,channel,message;
     private ProgressBar progress;
     private Button quality,retry;
     private List<PlaybackOptions.Option> options=Collections.emptyList();
     private String url;
+    private String videoTitle="Video",videoArtist="",artwork;
     private int selected;
     private long position;
-    private boolean started,playWhenReady=true,fullscreen,extracting;
+    private boolean started,playWhenReady=true,fullscreen,extracting,reload;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -78,9 +79,12 @@ public final class PlayerActivity extends Activity {
         Button full=Ui.button(this,"Vollbild",true); full.setOnClickListener(v->setFullscreen(true,true));
         LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(0,dp(50),1); fp.leftMargin=dp(10); actions.addView(full,fp); details.addView(actions);
         message=Ui.text(this,"Video und Ton werden direkt geladen.",14,Ui.MUTED,false); message.setLineSpacing(dp(4),1); details.addView(message);
-        retry=Ui.button(this,"Erneut versuchen",true); retry.setVisibility(View.GONE); retry.setOnClickListener(v->{ savePosition(); extract(); });
+        retry=Ui.button(this,"Erneut versuchen",true); retry.setVisibility(View.GONE); retry.setOnClickListener(v->{ savePosition(); reload=true; extract(); });
         LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,dp(48)); rp.topMargin=dp(20); details.addView(retry,rp);
-        TextView note=Ui.text(this,"Ohne Konto · Keine eigene Werbung\nSponsoring innerhalb von Videos bleibt erhalten.",12,Ui.MUTED,false);
+        Button stop=Ui.button(this,"Wiedergabe beenden",false);
+        stop.setOnClickListener(v->{ if(player!=null) { player.stop(); player.clearMediaItems(); } finish(); });
+        LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,dp(48)); sp.topMargin=dp(20); details.addView(stop,sp);
+        TextView note=Ui.text(this,"Ton läuft auch bei gesperrtem Bildschirm weiter.\nSteuerung über die Medienbenachrichtigung.\nSponsoring innerhalb von Videos bleibt erhalten.",12,Ui.MUTED,false);
         note.setPadding(0,dp(32),0,0); note.setLineSpacing(dp(4),1); details.addView(note);
         if(getResources().getConfiguration().orientation==Configuration.ORIENTATION_LANDSCAPE) setFullscreen(true,false);
     }
@@ -98,9 +102,14 @@ public final class PlayerActivity extends Activity {
                 runOnUiThread(()-> {
                     if(isDestroyed()) return;
                     extracting=false; options=extracted; selected=PlaybackOptions.preferred(options);
-                    title.setText(info.getName()); channel.setText(info.getUploaderName());
+                    videoTitle=info.getName(); videoArtist=info.getUploaderName();
+                    artwork=info.getThumbnails().isEmpty()?null:info.getThumbnails().get(0).getUrl();
+                    title.setText(videoTitle); channel.setText(videoArtist);
                     quality.setEnabled(true); progress.setVisibility(View.GONE);
-                    if(started) prepare();
+                    if(started && player!=null) {
+                        if(reload || !isCurrentVideo()) { reload=false; prepare(); }
+                        else showCurrent();
+                    }
                 });
             } catch(Exception error) {
                 runOnUiThread(()-> {
@@ -115,21 +124,26 @@ public final class PlayerActivity extends Activity {
     }
 
     private void prepare() {
-        if(!started || options.isEmpty()) return;
-        releasePlayer();
+        if(!started || options.isEmpty() || player==null) return;
         if(selected>=options.size()) selected=0;
         PlaybackOptions.Option option=options.get(selected);
-        OkHttpDataSource.Factory http=new OkHttpDataSource.Factory(MediaRequests.CLIENT)
-            .setUserAgent(ExtractorDownloader.USER_AGENT);
-        DefaultMediaSourceFactory sources=new DefaultMediaSourceFactory(http);
-        player=new ExoPlayer.Builder(this).setMediaSourceFactory(sources).build();
-        player.setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(),true);
-        player.setHandleAudioBecomingNoisy(true);
-        playerView.setPlayer(player);
-        MediaSource video=sources.createMediaSource(new MediaItem.Builder().setUri(option.videoUrl).setMimeType(option.mime).build());
-        MediaSource source=option.audioUrl==null?video:new MergingMediaSource(true,video,
-            sources.createMediaSource(MediaItem.fromUri(option.audioUrl)));
-        player.addListener(new Player.Listener() {
+        Bundle args=new Bundle(); args.putString("url",url); args.putString("video",option.videoUrl);
+        args.putString("audio",option.audioUrl); args.putString("mime",option.mime);
+        args.putString("title",videoTitle); args.putString("artist",videoArtist); args.putString("artwork",artwork);
+        args.putString("quality",option.label); args.putLong("position",position); args.putBoolean("playing",playWhenReady);
+        quality.setText(option.label); message.setText("Wiedergabe wird gestartet …");
+        ListenableFuture<SessionResult> result=player.sendCustomCommand(PlaybackService.LOAD,args);
+        if(playWhenReady) player.play(); else player.pause();
+        result.addListener(()-> {
+            if(!started || isDestroyed()) return;
+            try {
+                if(result.get().resultCode!=SessionResult.RESULT_SUCCESS) throw new IllegalStateException();
+            } catch(Exception error) { message.setText("Der Hintergrundplayer konnte das Video nicht starten."); retry.setVisibility(View.VISIBLE); }
+        },this::runOnUiThread);
+    }
+
+    private void attachPlayerEvents() {
+        playerListener=new Player.Listener() {
             @Override public void onIsPlayingChanged(boolean playing) {
                 if(playing) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -140,11 +154,22 @@ public final class PlayerActivity extends Activity {
                 if(fullscreen) setFullscreen(false,true);
             }
             @Override public void onPlaybackStateChanged(int state) {
-                if(state==Player.STATE_READY) { message.setText("Du schaust: "+option.label); retry.setVisibility(View.GONE); }
+                if(state==Player.STATE_READY) { showCurrent(); retry.setVisibility(View.GONE); }
             }
-        });
-        quality.setText(option.label); message.setText("Wiedergabe wird gestartet …");
-        player.setMediaSource(source); player.seekTo(position); player.setPlayWhenReady(playWhenReady); player.prepare();
+        };
+        player.addListener(playerListener);
+    }
+    private boolean isCurrentVideo() { return player!=null && player.getCurrentMediaItem()!=null && url.equals(player.getCurrentMediaItem().mediaId); }
+    private void showCurrent() {
+        if(!isCurrentVideo()) return;
+        androidx.media3.common.MediaMetadata metadata=player.getMediaMetadata();
+        if(metadata.title!=null) { videoTitle=metadata.title.toString(); title.setText(videoTitle); }
+        if(metadata.artist!=null) { videoArtist=metadata.artist.toString(); channel.setText(videoArtist); }
+        String label=metadata.extras==null?"Automatisch":metadata.extras.getString("quality","Automatisch");
+        quality.setText(label);
+        for(int i=0;i<options.size();i++) if(options.get(i).label.equals(label)) selected=i;
+        message.setText("Du hörst: "+label+" · Auch bei gesperrtem Bildschirm");
+        if(player.isPlaying()) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
 
     private void chooseQuality() {
@@ -157,7 +182,8 @@ public final class PlayerActivity extends Activity {
         if(player!=null) { position=player.getCurrentPosition(); playWhenReady=player.getPlayWhenReady(); }
     }
     private void releasePlayer() {
-        if(player!=null) { playerView.setPlayer(null); player.release(); player=null; }
+        if(player!=null) { playerView.setPlayer(null); if(playerListener!=null) player.removeListener(playerListener); player=null; }
+        if(controllerFuture!=null) { MediaController.releaseFuture(controllerFuture); controllerFuture=null; }
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
     private void setFullscreen(boolean value,boolean rotate) {
@@ -174,7 +200,17 @@ public final class PlayerActivity extends Activity {
     @Override public void onBackPressed() { if(fullscreen) setFullscreen(false,true); else super.onBackPressed(); }
     @Override protected void onStart() {
         super.onStart(); started=true;
-        if(options.isEmpty()) extract(); else prepare();
+        ListenableFuture<MediaController> future=new MediaController.Builder(this,
+            new SessionToken(this,new ComponentName(this,PlaybackService.class))).buildAsync();
+        controllerFuture=future;
+        future.addListener(()-> {
+            if(!started || future!=controllerFuture || isDestroyed()) return;
+            try {
+                player=future.get(); playerView.setPlayer(player); attachPlayerEvents();
+                if(isCurrentVideo()) { showCurrent(); progress.setVisibility(View.GONE); }
+                if(options.isEmpty()) extract(); else if(!isCurrentVideo()) prepare();
+            } catch(Exception error) { message.setText("Hintergrundplayer nicht erreichbar. Bitte öffne das Video erneut."); progress.setVisibility(View.GONE); }
+        },this::runOnUiThread);
     }
     @Override protected void onStop() { started=false; savePosition(); releasePlayer(); super.onStop(); }
     @Override protected void onSaveInstanceState(Bundle out) {

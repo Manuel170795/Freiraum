@@ -72,6 +72,9 @@ public final class MainActivity extends Activity {
         content.addView(header);
         TextView sub = Ui.text(this,"Mehr Video. Weniger Unterbrechung.",14,Ui.MUTED,false);
         sub.setPadding(0,0,0,dp(24)); content.addView(sub);
+        Button account=Ui.button(this,"YouTube-Konto · Abos & Playlists",false);
+        account.setOnClickListener(v->startActivity(new Intent(this,AccountActivity.class)));
+        LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(-1,dp(48)); ap.bottomMargin=dp(14); content.addView(account,ap);
 
         LinearLayout search = new LinearLayout(this); search.setGravity(Gravity.CENTER_VERTICAL);
         input = new EditText(this); input.setSingleLine(true); input.setTextColor(Ui.TEXT);
@@ -123,7 +126,7 @@ public final class MainActivity extends Activity {
 
     private int dp(float v) { return Ui.dp(this,v); }
     private void showAbout() {
-        new AlertDialog.Builder(this).setTitle("Freiraum 1.0")
+        new AlertDialog.Builder(this).setTitle("Freiraum 1.1")
             .setMessage("Ein unabhängiger Video-Player. Kein YouTube-Konto erforderlich.\n\nSuche und Wiedergabe basieren auf NewPipe Extractor (GPLv3+). Player: AndroidX Media3 (Apache 2.0). Netzwerk: OkHttp (Apache 2.0).\n\nSuchanfragen, Videoabrufe und Vorschaubilder werden direkt an YouTube beziehungsweise Google übermittelt. Die App enthält keine eigene Werbung und keine Analyse- oder Tracking-SDKs.\n\nPrivate, kostenpflichtige, alters- oder regional gesperrte Videos sind möglicherweise nicht verfügbar. Änderungen bei YouTube können ein App-Update erforderlich machen. In Videos enthaltene Sponsoring-Segmente werden nicht entfernt.\n\nKeine offizielle App von YouTube oder Google. Der vollständige Quellcode und die Lizenz liegen der APK bei.")
             .setPositiveButton("Verstanden",null).show();
     }

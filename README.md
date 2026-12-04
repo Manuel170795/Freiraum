@@ -1,12 +1,12 @@
 # Freiraum für Android
 
-Eine eigenständige Android-App mit deutscher Videosuche und direkter Wiedergabe über NewPipe Extractor. Keine Anmeldung, keine eigenen Werbeeinblendungen, keine Analyse-SDKs und kein zwischengeschalteter Video-Server.
+Eine eigenständige Android-App mit deutscher Videosuche und direkter Wiedergabe über NewPipe Extractor. Mit optionaler Google-Verknüpfung für Abos und eigene Playlists sowie Hintergrundwiedergabe. Keine eigenen Werbeeinblendungen, keine Analyse-SDKs und kein zwischengeschalteter Video-Server.
 
 Repository: [forsti94/Freiraum](https://github.com/forsti94/Freiraum). Die APK und das Quellcode-Auslieferungsarchiv werden beim lokalen Bau im Ordner `output/` erzeugt; generierte Dateien und private Signaturschlüssel werden nicht im Repository gespeichert.
 
 ## Installieren
 
-1. `output/Freiraum-1.0.apk` auf dein Android-Handy übertragen.
+1. `output/Freiraum-1.1.apk` auf dein Android-Handy übertragen und öffnen. Bei gleicher App-Signatur kann Version 1.0 direkt aktualisiert werden.
 2. Die Datei dort öffnen und dem verwendeten Browser oder Dateimanager bei Bedarf „Unbekannte Apps installieren“ erlauben.
 3. „Installieren“ wählen und Freiraum starten.
 
@@ -19,13 +19,17 @@ Benötigt Android 8.0 oder neuer und eine Internetverbindung. Die APK ist mit ei
 - Videos mit Ton im integrierten Media3-Player ansehen.
 - Qualität wählen, im Video springen und Vollbild einschalten.
 - YouTube-, Shorts- und Live-Links einfügen oder über „Teilen“ an Freiraum senden.
-- Wiedergabe pausiert beim Verlassen der App; Position bleibt bei Rückkehr erhalten.
+- Ton läuft beim Verlassen der App und bei gesperrtem Bildschirm weiter. Pause/Fortsetzen und Springen über die Android-Mediensteuerung; Rückkehr zur Wiedergabe über die Benachrichtigung.
+- Ein eigener MediaSessionService mit Audiofokus und Wake-Lock hält die Wiedergabe unabhängig von der Oberfläche aktiv. Kopfhörer-Trennung pausiert die Wiedergabe. „Wiedergabe beenden“ stoppt sie ausdrücklich.
+- Optionales Google-Konto: Abos und eigene Playlists mit reinem Lesezugriff laden, durchblättern und deren öffentliche Videos abspielen. Die Google-Einrichtung ist vor der ersten Anmeldung erforderlich: siehe [GOOGLE-SETUP.md](GOOGLE-SETUP.md).
 
 ## Grenzen und Datenschutz
 
-„Beliebige Videos“ bedeutet hier öffentlich zugängliche, technisch abrufbare Videos. Private, kostenpflichtige, regional gesperrte oder altersbeschränkte Inhalte können nicht zugesichert werden. Ein Google-Login ist nicht implementiert. YouTube kann Zugriffe blockieren oder seine Schnittstellen ändern. Dann kann ein Update der Extractor-Bibliothek nötig werden. Eine dauerhaft funktionierende werbefreie Wiedergabe wird nicht garantiert. Sponsoring, das Bestandteil eines Videos ist, bleibt erhalten.
+„Beliebige Videos“ bedeutet hier öffentlich zugängliche, technisch abrufbare Videos. Private, kostenpflichtige, regional gesperrte oder altersbeschränkte Inhalte können nicht zugesichert werden. Die optionale Google-Verknüpfung gibt Lesezugriff auf Kontolisten; sie authentifiziert nicht den separaten NewPipe-Videoabruf. YouTube kann Zugriffe blockieren oder seine Schnittstellen ändern. Dann kann ein Update der Extractor-Bibliothek nötig werden. Eine dauerhaft funktionierende werbefreie Wiedergabe wird nicht garantiert. Sponsoring, das Bestandteil eines Videos ist, bleibt erhalten.
 
-Suchanfragen, Videoabrufe und Vorschaubilder gehen direkt an YouTube/Google. Dabei wird unter anderem die IP-Adresse übertragen. Die App speichert keinen dauerhaften Suchverlauf. Sie erfordert nur Internet- und Netzwerkstatus-Berechtigung. Sie enthält keine Download-Funktion und keinen Hintergrunddienst.
+Suchanfragen, Videoabrufe und Vorschaubilder gehen direkt an YouTube/Google. Dabei wird unter anderem die IP-Adresse übertragen. Die App speichert keinen dauerhaften Suchverlauf. Für Hintergrundwiedergabe verwendet sie zusätzlich die Android-Berechtigungen für einen Medien-Vordergrunddienst und Wake-Locks. Die Medienbenachrichtigung bleibt während der Wiedergabe sichtbar. Es gibt keine Download-Funktion.
+
+Google Play-Dienste werden ausschließlich für die optionale Kontofreigabe verwendet. Zugriffstokens bleiben im Arbeitsspeicher und werden nicht an Video-CDNs übermittelt. Nur Verknüpfungsstatus und Kanal-Anzeigename werden lokal gespeichert. Die Kontoverknüpfung kann in der App widerrufen werden. Weitere Angaben und die Einrichtung des Google-Cloud-Projekts stehen in [GOOGLE-SETUP.md](GOOGLE-SETUP.md).
 
 ## Selbst bauen (Windows)
 
@@ -42,9 +46,9 @@ Suchanfragen, Videoabrufe und Vorschaubilder gehen direkt an YouTube/Google. Dab
 
 Die App lässt sich alternativ als Gradle-Projekt in Android Studio öffnen. Nach `bootstrap.ps1` und `build.ps1` sind die lokale SDK-Konfiguration und Signaturdatei angelegt. Der Live-Test kann an YouTube-Sicherheitsprüfungen oder Netzwerksperren scheitern und ersetzt keinen Test auf einem Android-Gerät.
 
-## Prüfstand der ersten Version
+## Prüfstand
 
-APK-Bau, vier Unit-Tests, Android Lint (keine Fehler), APK-Signatur sowie der Live-Abruf von Suche, Folgeseite, Stream-Informationen und einem tatsächlichen HLS-Videosegment wurden erfolgreich geprüft. Die Oberfläche und Wiedergabe auf einem echten Android-Gerät wurden noch nicht getestet. Live-Tests sind Momentaufnahmen und können später durch Änderungen oder Sperren bei YouTube anders ausfallen.
+Version 1.1 wurde mit APK-Bau, sieben Unit-Tests, Android Lint (keine Fehler), APK-Signatur sowie Live-Abruf von Suche, Folgeseite, Stream-Informationen und einem tatsächlichen HLS-Videosegment geprüft. Google-Anmeldung und Sperrbildschirmwiedergabe benötigen zusätzlich Tests auf einem Android-Gerät; ohne registriertes Cloud-Projekt ist kein vollständiger Google-Kontotest möglich. Live-Tests sind Momentaufnahmen und können später durch Änderungen oder Sperren bei YouTube anders ausfallen.
 
 ## Lizenz und Abhängigkeiten
 
@@ -54,6 +58,7 @@ Freiraum steht unter GPL-3.0-or-later; siehe `LICENSE`. Keine offizielle App von
 - [AndroidX Media3 1.5.1](https://github.com/androidx/media/tree/1.5.1), Apache-2.0.
 - [AndroidX RecyclerView](https://developer.android.com/jetpack/androidx/releases/recyclerview), Apache-2.0.
 - [OkHttp 4.12.0](https://github.com/square/okhttp/tree/parent-4.12.0), Apache-2.0.
+- [Google Play services Auth 21.5.0](https://developers.google.com/android/guides/overview), unter Googles jeweiligen SDK-Bedingungen.
 - Weitere transitiv verwendete Bibliotheken werden von Gradle aufgelöst. Ihre Versionsangaben und Quellarchive liegen im Auslieferungsarchiv unter `dependency-sources/`.
 
-Der zugehörige App-Quellcode mit Bauanleitung und Abhängigkeitsquellen wird als `output/Freiraum-1.0-Quellcode.zip` mitgeliefert. Die komplette unveränderte NewPipe-Extractor-Quelle liegt zusätzlich unter `upstream-sources/` im Quellcode-Archiv.
+Der zugehörige App-Quellcode mit Bauanleitung und verfügbaren Abhängigkeitsquellen wird als `output/Freiraum-1.1-Quellcode.zip` mitgeliefert. Die komplette unveränderte NewPipe-Extractor-Quelle liegt zusätzlich unter `upstream-sources/` im Quellcode-Archiv.
