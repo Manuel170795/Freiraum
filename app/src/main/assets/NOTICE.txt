@@ -1,4 +1,4 @@
-Freiraum 1.1
+Freiraum 1.1.1
 Copyright (c) 2026 Freiraum contributors
 Licensed under GNU GPL version 3 or (at your option) any later version.
 See licenses/GPL-3.0.txt.
@@ -16,5 +16,5 @@ and in the accompanying source distribution.
 
 Google Play services Auth 21.5.0 is distributed under Google's applicable SDK
 terms. https://developers.google.com/android/guides/overview
-Source code and build scripts accompany the APK as Freiraum-1.1-Quellcode.zip.
+Source code and build scripts accompany the APK as Freiraum-1.1.1-Quellcode.zip.
 Not affiliated with YouTube, Google, or Team NewPipe.

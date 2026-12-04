@@ -1,4 +1,4 @@
-# Google-Kontoverknüpfung für Freiraum 1.1 einrichten
+# Google-Kontoverknüpfung für Freiraum 1.1.1 einrichten
 
 Die App verwendet Googles AuthorizationClient und die offizielle YouTube Data API v3. Der Code für Anmeldung, Lesezugriff auf Abos/eigene Playlists, erneute Freigabe und Widerruf ist enthalten. Google muss aber zuerst das App-Paket und dessen Signatur deinem Cloud-Projekt zuordnen. Ohne diese Registrierung schlägt die Anmeldung fehl; normale Suche und Hintergrundwiedergabe benötigen diese Einrichtung nicht.
 
@@ -11,7 +11,7 @@ Die App verwendet Googles AuthorizationClient und die offizielle YouTube Data AP
 5. Erstelle unter Clients eine **OAuth-Client-ID vom Typ Android** mit:
    - Paketname: `at.freiraum.video`
    - SHA-1-Zertifikatfingerabdruck für die hier gebaute APK: `B4:24:68:C4:87:FF:41:58:63:1C:EE:78:BF:1D:1A:F2:79:7F:CD:C6`
-6. Installiere `Freiraum-1.1.apk`, öffne **YouTube-Konto · Abos & Playlists**, tippe **Mit Google verknüpfen** und bestätige den Lesezugriff im Google-Dialog.
+6. Installiere `Freiraum-1.1.1.apk`, öffne **YouTube-Konto · Abos & Playlists**, tippe **Mit Google verknüpfen** und bestätige den Lesezugriff im Google-Dialog.
 
 Es muss kein Client-Secret in den Quellcode, in GitHub oder in die APK eingetragen werden. Die Android-Zuordnung erfolgt über Paketname und Signatur. Für diese Implementierung ist auch keine Web-Client-ID erforderlich. Die Anmeldung benötigt aktuelle Google Play-Dienste auf dem Gerät. Geräte ohne diese Dienste können weiterhin die normale Suche und Wiedergabe nutzen.
 

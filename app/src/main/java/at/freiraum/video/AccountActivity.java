@@ -112,7 +112,14 @@ public final class AccountActivity extends Activity {
     @Override protected void onActivityResult(int request,int result,Intent data) {
         super.onActivityResult(request,result,data);
         if(request!=AUTH) return;
-        if(result!=RESULT_OK || data==null) { setBusy(false); status.setText("Google-Anmeldung abgebrochen. Du kannst die App ohne Konto nutzen."); return; }
+        waitingForAuthorization=false;
+        if(data==null) {
+            setBusy(false);
+            status.setText("Google hat kein Anmeldeergebnis zurückgegeben (Android-Ergebnis "+result+"). Prüfe zuerst die Google-Cloud-Einrichtung für Freiraum. Ein Abbruch oder eine fehlgeschlagene Freigabe ist ebenfalls möglich.");
+            return;
+        }
+        // A non-OK Activity result can still contain Google's actual error status.
+        // Parse it before deciding whether the authorization was cancelled.
         try { authorized(Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(data)); }
         catch(ApiException error) { authError(error); }
     }
@@ -120,8 +127,13 @@ public final class AccountActivity extends Activity {
         waitingForAuthorization=false;
         setBusy(false);
         int code=error instanceof ApiException?((ApiException)error).getStatusCode():-1;
-        status.setText(code==10?"Die Google-Anmeldung ist für diese App-Signatur noch nicht eingerichtet. Die Einrichtung ist in GOOGLE-SETUP.md beschrieben.":
-            "Google-Anmeldung fehlgeschlagen ("+code+"). Prüfe Internetzugang, Google-Freigabe und App-Einrichtung.");
+        if(code==10) {
+            status.setText("Google-Fehler 10: Die App-Registrierung passt nicht zu dieser APK oder fehlt. Registriere at.freiraum.video mit dem SHA-1 aus der Einrichtungsanleitung in Google Cloud.");
+        } else if(code==16 || code==12501) {
+            status.setText("Google hat die Kontofreigabe nicht abgeschlossen (Code "+code+"). Das kann ein Abbruch oder eine fehlgeschlagene Freigabe sein. Falls bisher nur die APK installiert wurde, fehlt noch die Google-Cloud-Einrichtung.");
+        } else {
+            status.setText("Google-Anmeldung fehlgeschlagen (Code "+code+"). Prüfe Internetzugang, Google-Freigabe und App-Einrichtung.");
+        }
     }
     private void dispatch() {
         if(pending.equals("disconnect")) { disconnect(); return; }

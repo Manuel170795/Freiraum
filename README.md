@@ -6,7 +6,7 @@ Repository: [forsti94/Freiraum](https://github.com/forsti94/Freiraum). Die APK u
 
 ## Installieren
 
-1. `output/Freiraum-1.1.apk` auf dein Android-Handy übertragen und öffnen. Bei gleicher App-Signatur kann Version 1.0 direkt aktualisiert werden.
+1. `output/Freiraum-1.1.1.apk` auf dein Android-Handy übertragen und öffnen. Bei gleicher App-Signatur kann Version 1.0 direkt aktualisiert werden.
 2. Die Datei dort öffnen und dem verwendeten Browser oder Dateimanager bei Bedarf „Unbekannte Apps installieren“ erlauben.
 3. „Installieren“ wählen und Freiraum starten.
 
@@ -61,4 +61,4 @@ Freiraum steht unter GPL-3.0-or-later; siehe `LICENSE`. Keine offizielle App von
 - [Google Play services Auth 21.5.0](https://developers.google.com/android/guides/overview), unter Googles jeweiligen SDK-Bedingungen.
 - Weitere transitiv verwendete Bibliotheken werden von Gradle aufgelöst. Ihre Versionsangaben und Quellarchive liegen im Auslieferungsarchiv unter `dependency-sources/`.
 
-Der zugehörige App-Quellcode mit Bauanleitung und verfügbaren Abhängigkeitsquellen wird als `output/Freiraum-1.1-Quellcode.zip` mitgeliefert. Die komplette unveränderte NewPipe-Extractor-Quelle liegt zusätzlich unter `upstream-sources/` im Quellcode-Archiv.
+Der zugehörige App-Quellcode mit Bauanleitung und verfügbaren Abhängigkeitsquellen wird als `output/Freiraum-1.1.1-Quellcode.zip` mitgeliefert. Die komplette unveränderte NewPipe-Extractor-Quelle liegt zusätzlich unter `upstream-sources/` im Quellcode-Archiv.

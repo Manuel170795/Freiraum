@@ -126,7 +126,7 @@ public final class MainActivity extends Activity {
 
     private int dp(float v) { return Ui.dp(this,v); }
     private void showAbout() {
-        new AlertDialog.Builder(this).setTitle("Freiraum 1.1")
+        new AlertDialog.Builder(this).setTitle("Freiraum 1.1.1")
             .setMessage("Ein unabhängiger Video-Player. Kein YouTube-Konto erforderlich.\n\nSuche und Wiedergabe basieren auf NewPipe Extractor (GPLv3+). Player: AndroidX Media3 (Apache 2.0). Netzwerk: OkHttp (Apache 2.0).\n\nSuchanfragen, Videoabrufe und Vorschaubilder werden direkt an YouTube beziehungsweise Google übermittelt. Die App enthält keine eigene Werbung und keine Analyse- oder Tracking-SDKs.\n\nPrivate, kostenpflichtige, alters- oder regional gesperrte Videos sind möglicherweise nicht verfügbar. Änderungen bei YouTube können ein App-Update erforderlich machen. In Videos enthaltene Sponsoring-Segmente werden nicht entfernt.\n\nKeine offizielle App von YouTube oder Google. Der vollständige Quellcode und die Lizenz liegen der APK bei.")
             .setPositiveButton("Verstanden",null).show();
     }

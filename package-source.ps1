@@ -13,5 +13,5 @@ $archive="$stage/upstream-sources/NewPipeExtractor-v0.27.1.zip"
 if(!(Test-Path -LiteralPath $archive)) {
     Invoke-WebRequest 'https://codeload.github.com/TeamNewPipe/NewPipeExtractor/zip/refs/tags/v0.27.1' -OutFile $archive
 }
-Compress-Archive -Path "$stage/*" -DestinationPath "$root/output/Freiraum-1.1-Quellcode.zip" -Force
-Get-Item -LiteralPath "$root/output/Freiraum-1.1.apk","$root/output/Freiraum-1.1-Quellcode.zip" | Select-Object Name,Length
+Compress-Archive -Path "$stage/*" -DestinationPath "$root/output/Freiraum-1.1.1-Quellcode.zip" -Force
+Get-Item -LiteralPath "$root/output/Freiraum-1.1.1.apk","$root/output/Freiraum-1.1.1-Quellcode.zip" | Select-Object Name,Length
