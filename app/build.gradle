@@ -1,0 +1,63 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'at.freiraum.video'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'at.freiraum.video'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        debug { storeFile rootProject.file('.signing/development.jks') }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+        coreLibraryDesugaringEnabled true
+    }
+    packaging { resources.excludes += ['META-INF/DEPENDENCIES', 'META-INF/INDEX.LIST'] }
+    testOptions { unitTests.returnDefaultValues = true }
+}
+
+dependencies {
+    implementation 'com.github.teamnewpipe:NewPipeExtractor:v0.27.1'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.media3:media3-exoplayer:1.5.1'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.5.1'
+    implementation 'androidx.media3:media3-exoplayer-dash:1.5.1'
+    implementation 'androidx.media3:media3-ui:1.5.1'
+    implementation 'androidx.media3:media3-datasource-okhttp:1.5.1'
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.1.5'
+    testImplementation 'junit:junit:4.13.2'
+}
+
+tasks.register('liveCheck', JavaExec) {
+    dependsOn 'compileDebugUnitTestJavaWithJavac'
+    mainClass = 'at.freiraum.video.LiveCheck'
+    doFirst { classpath = tasks.named('testDebugUnitTest').get().classpath }
+}
+
+tasks.register('exportDependencySources') {
+    doLast {
+        def ids = configurations.debugRuntimeClasspath.incoming.resolutionResult.allComponents
+            .collect { it.id }.findAll { it instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier }
+        def result = dependencies.createArtifactResolutionQuery().forComponents(ids)
+            .withArtifacts(JvmLibrary, SourcesArtifact).execute()
+        def dest = rootProject.file('output/dependency-sources')
+        dest.mkdirs()
+        def report = []
+        result.resolvedComponents.each { component ->
+            component.getArtifacts(SourcesArtifact).each { artifact ->
+                if (artifact instanceof org.gradle.api.artifacts.result.ResolvedArtifactResult) {
+                    copy { from artifact.file; into dest }
+                    report.add(component.id.toString() + ': ' + artifact.file.name)
+                } else { report.add(component.id.toString() + ': source download unavailable') }
+            }
+        }
+        new File(dest, 'CONTENTS.txt').text = report.sort().join('\n')
+    }
+}
