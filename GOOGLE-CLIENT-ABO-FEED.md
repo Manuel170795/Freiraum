@@ -31,6 +31,8 @@ Den Eintrag **Signer #1 certificate SHA-1 digest** verwenden, nicht die SHA-256-
 
 **Normale App und Vorschau parallel:** Einen zweiten Android-OAuth-Client anlegen, den alten nicht ersetzen. Solange Paketname und Signatur unverändert bleiben, kann ein bestehender Client auch für Updates verwendet werden. Die OAuth-Client-ID muss nicht in die App eingetragen werden. Kein API-Schlüssel, Client-Secret oder JSON-Download nötig. Private Signaturschlüssel und Tokens nicht veröffentlichen.
 
+**Hinweis beim Trennen der Verknüpfung:** Wenn die normale App und die Vorschau dasselbe Google-Cloud-Projekt verwenden, kann **Kontoverknüpfung trennen** den Zugriff für beide widerrufen. Falls die andere App danach keinen Zugriff mehr hat, verknüpfe sie erneut. [Google: Zugriff widerrufen](https://developers.google.com/identity/protocols/oauth2/web-server#tokenrevoke)
+
 ## 3. Auf dem Handy testen
 
 In **Freiraum → YouTube-Konto → Mit Google verknüpfen** das eingetragene Testkonto wählen, den Lesezugriff bestätigen und **Neueste Videos aus deinen Abos** öffnen. Zusätzlich lässt sich die Kontoverknüpfung über **Meine Abos** prüfen. Für Änderungen in der Cloud Console ist keine Neuinstallation nötig.
