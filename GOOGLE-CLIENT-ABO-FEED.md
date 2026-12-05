@@ -2,6 +2,10 @@
 
 Freiraum nutzt die **YouTube Data API v3** mit **Lesezugriff**. Damit lädt der Abo-Feed neue Videos abonnierter Kanäle. Für Videosuche und normale Wiedergabe ist keine Kontoverknüpfung nötig.
 
+**Eigene APK, eigenes Projekt:** Wenn du die Google-Anmeldung unabhängig einrichten möchtest, baue die APK selbst und signiere sie mit deinem eigenen Schlüssel. Verwende dann den Paketnamen und SHA-1 deines Builds.
+
+**Bereits signierte APK erhalten?** Ist ihr Android-Client schon registriert, verwendet die APK das zugehörige Google-Cloud-Projekt. Google erlaubt dieselbe Kombination aus Paketname und SHA-1 nicht in einem zweiten Projekt. Im Testmodus muss der Projekteigentümer dein Google-Konto als Testnutzer hinzufügen. [Google: Paketname und SHA-1 müssen eindeutig sein](https://support.google.com/firebase/answer/6401008?hl=de)
+
 ## 1. Google-Cloud-Projekt vorbereiten
 
 1. In der [Google Cloud Console](https://console.cloud.google.com/) ein eigenes Projekt für Freiraum auswählen oder anlegen.
@@ -27,7 +31,7 @@ Den Fingerabdruck direkt an der APK prüfen (das Programm `apksigner` liegt in d
 apksigner verify --print-certs /pfad/zur/Freiraum.apk
 ```
 
-Den Eintrag **Signer #1 certificate SHA-1 digest** verwenden, nicht die SHA-256-Prüfsumme der APK. Eigene Builds können einen anderen Signaturschlüssel haben. Für die bereits im Chat ausgelieferte **Abo-Feed-Vorschau** lautet der geprüfte SHA-1 `81:B9:15:20:64:16:E4:F2:6F:CD:42:70:8B:C4:11:09:42:7D:7F:45`. Dieser Wert gilt nicht pauschal für andere Builds.
+Den Eintrag **Signer #1 certificate SHA-1 digest** verwenden, nicht die SHA-256-Prüfsumme der APK. Verwende den Fingerabdruck deines eigenen Builds, keinen Beispielwert.
 
 **Normale App und Vorschau parallel:** Einen zweiten Android-OAuth-Client anlegen, den alten nicht ersetzen. Solange Paketname und Signatur unverändert bleiben, kann ein bestehender Client auch für Updates verwendet werden. Die OAuth-Client-ID muss nicht in die App eingetragen werden. Kein API-Schlüssel, Client-Secret oder JSON-Download nötig. Private Signaturschlüssel und Tokens nicht veröffentlichen.
 
@@ -39,6 +43,7 @@ In **Freiraum → YouTube-Konto → Mit Google verknüpfen** das eingetragene Te
 
 - **Code 8:** Unspezifischer interner Fehler der Google Play-Dienste. Prüfen, ob Android-Client, Paketname, SHA-1 und Testkonto zur gerade geöffneten App passen. Tritt der Fehler weiterhin auf, festhalten, ob er vor oder nach der Kontoauswahl erscheint.
 - **Code 10:** Android-Client und APK-Zuordnung prüfen, insbesondere die Signatur.
+- **Zugriff nach etwa einer Woche abgelaufen:** Bei **Extern / Testing** endet die Freigabe für YouTube-Lesezugriff sieben Tage nach der Zustimmung. Verknüpfe das Konto in Freiraum erneut. Ein neuer Android-Client oder eine Neuinstallation ist dafür nicht nötig. [Google: Testmodus und Ablauf](https://support.google.com/cloud/answer/15549945?hl=de)
 - **Zugriff blockiert:** Testkonto und Testmodus prüfen. Bei einem API-Fehler prüfen, ob die YouTube Data API v3 im selben Projekt aktiv ist.
 
 Siehe auch [Google: OAuth-Client-ID für Android](https://developers.google.com/workspace/guides/create-credentials#android) und [Google: Statuscodes der Play-Dienste](https://developers.google.com/android/reference/com/google/android/gms/common/api/CommonStatusCodes).
