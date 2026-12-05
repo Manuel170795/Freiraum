@@ -31,7 +31,7 @@ Benötigt Android 8.0 oder neuer und eine Internetverbindung. Die APK ist mit ei
 3. **Aktualisieren** lädt neu. Beim Wiederöffnen derselben Kontoseite wird ein erfolgreicher Feed für fünf Minuten nur im Arbeitsspeicher aufbewahrt. Fehler einzelner Kanäle werden angezeigt, ohne andere Videos auszublenden.
 4. Zum Einstieg holt der Feed bis zu zehn aktuelle Uploads je Kanal. Bei vielen Abos kann das erstmalige Laden länger dauern; es ist kein Nachbau des vollständigen YouTube-Algorithmus. Kontodaten und Vorschaubilder gehen nur direkt an Google/YouTube, mit getrennten Netzwerk-Clients.
 
-Eine parallel installierbare Debug-Vorschau lässt sich mit Gradle über `assembleDebug -PfeedPreview` bauen (Android-SDK und Entwicklungsschlüssel wie unten einrichten). Diese verwendet den eigenen Paketnamen `at.freiraum.video.feedpreview` und benötigt für Google einen zusätzlichen Android-OAuth-Client mit diesem Paketnamen und dem SHA-1 ihrer APK-Signatur. Der bestehende Client und die normale Installation bleiben unverändert.
+Eine parallel installierbare Debug-Vorschau lässt sich mit Gradle über `assembleDebug -PfeedPreview` bauen (Android-SDK und Entwicklungsschlüssel wie unten einrichten). Diese verwendet den eigenen Paketnamen `at.freiraum.video.feedpreview` und benötigt für Google einen zusätzlichen Android-OAuth-Client mit diesem Paketnamen und dem SHA-1 ihrer APK-Signatur. Der bestehende Client und die normale Installation bleiben unverändert. Siehe [Google-Anleitung für den Abo-Feed](GOOGLE-CLIENT-ABO-FEED.md).
 
 ## Grenzen und Datenschutz
 
