@@ -18,10 +18,14 @@ import org.json.JSONObject;
 /** Uses a separate client: bearer tokens are sent only to the official account API. */
 final class YouTubeAccountApi implements SubscriptionFeed.Source {
     static final String SCOPE="https://www.googleapis.com/auth/youtube.readonly";
-    private final OkHttpClient client=new OkHttpClient.Builder()
-        .connectTimeout(20,java.util.concurrent.TimeUnit.SECONDS)
-        .readTimeout(30,java.util.concurrent.TimeUnit.SECONDS)
-        .callTimeout(40,java.util.concurrent.TimeUnit.SECONDS).followRedirects(false).build();
+    private final OkHttpClient client;
+    YouTubeAccountApi() {
+        this(new OkHttpClient.Builder()
+            .connectTimeout(20,java.util.concurrent.TimeUnit.SECONDS)
+            .readTimeout(30,java.util.concurrent.TimeUnit.SECONDS)
+            .callTimeout(40,java.util.concurrent.TimeUnit.SECONDS).followRedirects(false).build());
+    }
+    YouTubeAccountApi(OkHttpClient client) { this.client=client; }
     static final class ApiError extends IOException {
         final int code; final String reason;
         ApiError(int code,String reason) { super("YouTube API HTTP "+code); this.code=code; this.reason=reason; }
@@ -72,6 +76,7 @@ final class YouTubeAccountApi implements SubscriptionFeed.Source {
     @Override public Map<String,String> feedUploadPlaylists(String token,List<String> channels) throws IOException,JSONException {
         if(channels.isEmpty()) return new LinkedHashMap<>();
         return parseFeedUploadPlaylists(get(token,"channels","part","contentDetails","id",String.join(",",channels),
+            "maxResults",String.valueOf(SubscriptionFeed.CHANNEL_BATCH),
             "fields","items(id,contentDetails/relatedPlaylists/uploads)"));
     }
     static Map<String,String> parseFeedUploadPlaylists(JSONObject json) {

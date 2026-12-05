@@ -20,7 +20,8 @@ import org.json.JSONException;
 
 final class SubscriptionFeed {
     static final int VIDEO_LIMIT=100, VIDEOS_PER_CHANNEL=10;
-    private static final int CHANNEL_BATCH=50, PARALLEL=6;
+    static final int CHANNEL_BATCH=50;
+    private static final int PARALLEL=6;
 
     interface Source {
         YouTubeAccountApi.Page subscriptions(String token,String page) throws IOException,JSONException;
